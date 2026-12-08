@@ -1,6 +1,8 @@
 # Studio Srijan website
 
-A minimal, editorial redesign of [studiosrijan.com](https://www.studiosrijan.com/), built with React, TypeScript and Vite.
+**See the redesign: https://spriha6.github.io/studio-srijan-site/**
+
+A redesign of the current [studiosrijan.com](https://www.studiosrijan.com/) (still the old site, hosted separately on Hostinger), built with React, TypeScript and Vite.
 
 ## Run it
 
