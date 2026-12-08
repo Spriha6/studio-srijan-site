@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { usePageMeta } from './seo'
@@ -51,13 +51,14 @@ function emailLink(data: FormData, type: InquiryType) {
   return `mailto:${contact.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
 }
 
-function Field({ name, label, error, children }: { name: string; label: string; error?: string; children: ReactNode }) {
+function Field({ prefix, name, label, error, children }: { prefix: string; name: string; label: string; error?: string; children: ReactNode }) {
+  const id = `${prefix}-${name}`
   return (
     <div className={`field${error ? ' has-error' : ''}`}>
-      <label htmlFor={`f-${name}`}>{label}</label>
+      <label htmlFor={id}>{label}</label>
       {children}
       {error && (
-        <p className="field__error" id={`f-${name}-error`}>
+        <p className="field__error" id={`${id}-error`}>
           {error}
         </p>
       )}
@@ -65,32 +66,20 @@ function Field({ name, label, error, children }: { name: string; label: string; 
   )
 }
 
-export function Contact() {
-  const [params, setParams] = useSearchParams()
-  const typeParam = params.get('type')
-  const type: InquiryType = isInquiryType(typeParam) ? typeParam : 'project'
+/**
+ * Enquiry form for one kind of enquiry. With no form service set up, it opens the
+ * visitor's email app with the enquiry written out. Used on the Contact page and
+ * in the home page's Contact folder.
+ */
+export function EnquiryForm({ type, idPrefix = 'f' }: { type: InquiryType; idPrefix?: string }) {
   const [status, setStatus] = useState<Status>('idle')
   const [errors, setErrors] = useState<Errors>({})
-  const formRef = useRef<HTMLFormElement>(null)
-
-  usePageMeta({
-    title: type === 'vendor' ? 'Vendor & supplier enquiries' : 'Contact',
-    description:
-      'Start a project with Studio Srijan, architects, designers and engineers in Kirti Nagar, New Delhi. Call, email or send an enquiry. Vendors and collaborators welcome.',
-    path: '/contact',
-  })
-
-  function chooseType(next: InquiryType) {
-    setParams(next === 'project' ? {} : { type: next }, { replace: true })
-    setErrors({})
-    setStatus('idle')
-  }
 
   const fieldProps = (name: string) => ({
-    id: `f-${name}`,
+    id: `${idPrefix}-${name}`,
     name,
     'aria-invalid': errors[name] ? true : undefined,
-    'aria-describedby': errors[name] ? `f-${name}-error` : undefined,
+    'aria-describedby': errors[name] ? `${idPrefix}-${name}-error` : undefined,
   })
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -99,9 +88,10 @@ export function Contact() {
     const data = new FormData(form)
     const found = validate(data, type)
     setErrors(found)
-    const firstInvalid = Object.keys(found)[0]
+    // Focus the first field with a problem, in the order the fields appear.
+    const firstInvalid = [...form.elements].find((element) => (element as HTMLInputElement).name in found) as HTMLElement | undefined
     if (firstInvalid) {
-      form.querySelector<HTMLElement>(`[name="${firstInvalid}"]`)?.focus()
+      firstInvalid.focus()
       return
     }
 
@@ -124,6 +114,122 @@ export function Contact() {
     } catch {
       setStatus('error')
     }
+  }
+
+  return (
+    <>
+    {status === 'sent' ? (
+        <div className="form__done" role="status">
+          <h2 className="heading">Thank you, your enquiry has been sent.</h2>
+          <p className="muted">We’ll get back to you soon. If it’s urgent, call us on <a href={telHref(contact.phones[0])}>{contact.phones[0]}</a>.</p>
+          <button type="button" className="arrow-link" onClick={() => setStatus('idle')}>
+            Send another enquiry
+          </button>
+        </div>
+      ) : (
+        <form className="form" onSubmit={submit} noValidate>
+          {type === 'vendor' && (
+            <Field prefix={idPrefix} name="company" label="Company name" error={errors.company}>
+              <input {...fieldProps('company')} autoComplete="organization" />
+            </Field>
+          )}
+          <Field prefix={idPrefix} name="name" label={type === 'vendor' ? 'Contact person' : 'Full name'} error={errors.name}>
+            <input {...fieldProps('name')} autoComplete="name" />
+          </Field>
+          <div className="form__row">
+            <Field prefix={idPrefix} name="email" label="Email" error={errors.email}>
+              <input {...fieldProps('email')} type="email" autoComplete="email" inputMode="email" />
+            </Field>
+            <Field prefix={idPrefix} name="phone" label="Phone" error={errors.phone}>
+              <input {...fieldProps('phone')} type="tel" autoComplete="tel" inputMode="tel" />
+            </Field>
+          </div>
+
+          {type === 'project' && (
+            <>
+              <div className="form__row">
+                <Field prefix={idPrefix} name="location" label="Project location (optional)">
+                  <input {...fieldProps('location')} placeholder="e.g. Gurugram" />
+                </Field>
+                <Field prefix={idPrefix} name="category" label="Project type (optional)">
+                  <select {...fieldProps('category')} defaultValue="">
+                    <option value="">Choose…</option>
+                    {projectCategories.map((category) => (
+                      <option key={category}>{category}</option>
+                    ))}
+                  </select>
+                </Field>
+              </div>
+              <Field prefix={idPrefix} name="size" label="Budget or project size (optional)">
+                <input {...fieldProps('size')} placeholder="e.g. 4,000 sq ft plot" />
+              </Field>
+            </>
+          )}
+
+          {type === 'vendor' && (
+            <div className="form__row">
+              <Field prefix={idPrefix} name="category" label="Product / service category" error={errors.category}>
+                <select {...fieldProps('category')} defaultValue="">
+                  <option value="">Choose…</option>
+                  {vendorCategories.map((category) => (
+                    <option key={category}>{category}</option>
+                  ))}
+                </select>
+              </Field>
+              <Field prefix={idPrefix} name="website" label="Company website (optional)">
+                <input {...fieldProps('website')} type="url" inputMode="url" autoComplete="url" placeholder="https://" />
+              </Field>
+            </div>
+          )}
+
+          <Field
+            prefix={idPrefix}
+            name="message"
+            label={type === 'project' ? 'About the project' : type === 'vendor' ? 'Brief introduction' : 'Message'}
+            error={errors.message}
+          >
+            <textarea {...fieldProps('message')} rows={5} />
+          </Field>
+
+          <button type="submit" className="button" disabled={status === 'sending'}>
+            {status === 'sending' ? 'Sending…' : enquiries.endpoint ? 'Send enquiry' : 'Continue in your email app'}
+          </button>
+
+          {!enquiries.endpoint && status === 'idle' && (
+            <p className="form__note">This opens your email app with the enquiry written out, ready for you to send.</p>
+          )}
+          {status === 'opened-email' && (
+            <p className="form__note" role="status">
+              Your email app should now be open with the enquiry ready. It isn’t sent until you press send there. If
+              nothing opened, write to us at <a href={`mailto:${contact.email}`}>{contact.email}</a>.
+            </p>
+          )}
+          {status === 'error' && (
+            <p className="form__note form__note--error" role="alert">
+              Sorry, your enquiry couldn’t be sent. Please try again, or email us at{' '}
+              <a href={`mailto:${contact.email}`}>{contact.email}</a>.
+            </p>
+          )}
+        </form>
+      )}
+    </>
+  )
+}
+
+export function Contact() {
+  const [params, setParams] = useSearchParams()
+  const typeParam = params.get('type')
+  const type: InquiryType = isInquiryType(typeParam) ? typeParam : 'project'
+
+  usePageMeta({
+    title: type === 'vendor' ? 'Vendor & supplier enquiries' : 'Contact',
+    description:
+      'Start a project with Studio Srijan, architects, designers and engineers in Kirti Nagar, New Delhi. Call, email or send an enquiry. Vendors and collaborators welcome.',
+    path: '/contact',
+  })
+
+  function chooseType(next: InquiryType) {
+    setParams(next === 'project' ? {} : { type: next }, { replace: true })
   }
 
   const whatsapp = whatsappHref()
@@ -156,99 +262,7 @@ export function Contact() {
             </p>
           )}
 
-          {status === 'sent' ? (
-            <div className="form__done" role="status">
-              <h2 className="heading">Thank you, your enquiry has been sent.</h2>
-              <p className="muted">We’ll get back to you soon. If it’s urgent, call us on <a href={telHref(contact.phones[0])}>{contact.phones[0]}</a>.</p>
-              <button type="button" className="arrow-link" onClick={() => setStatus('idle')}>
-                Send another enquiry
-              </button>
-            </div>
-          ) : (
-            <form className="form" onSubmit={submit} noValidate ref={formRef} key={type}>
-              {type === 'vendor' && (
-                <Field name="company" label="Company name" error={errors.company}>
-                  <input {...fieldProps('company')} autoComplete="organization" />
-                </Field>
-              )}
-              <Field name="name" label={type === 'vendor' ? 'Contact person' : 'Full name'} error={errors.name}>
-                <input {...fieldProps('name')} autoComplete="name" />
-              </Field>
-              <div className="form__row">
-                <Field name="email" label="Email" error={errors.email}>
-                  <input {...fieldProps('email')} type="email" autoComplete="email" inputMode="email" />
-                </Field>
-                <Field name="phone" label="Phone" error={errors.phone}>
-                  <input {...fieldProps('phone')} type="tel" autoComplete="tel" inputMode="tel" />
-                </Field>
-              </div>
-
-              {type === 'project' && (
-                <>
-                  <div className="form__row">
-                    <Field name="location" label="Project location (optional)">
-                      <input {...fieldProps('location')} placeholder="e.g. Gurugram" />
-                    </Field>
-                    <Field name="category" label="Project type (optional)">
-                      <select {...fieldProps('category')} defaultValue="">
-                        <option value="">Choose…</option>
-                        {projectCategories.map((category) => (
-                          <option key={category}>{category}</option>
-                        ))}
-                      </select>
-                    </Field>
-                  </div>
-                  <Field name="size" label="Budget or project size (optional)">
-                    <input {...fieldProps('size')} placeholder="e.g. 4,000 sq ft plot" />
-                  </Field>
-                </>
-              )}
-
-              {type === 'vendor' && (
-                <div className="form__row">
-                  <Field name="category" label="Product / service category" error={errors.category}>
-                    <select {...fieldProps('category')} defaultValue="">
-                      <option value="">Choose…</option>
-                      {vendorCategories.map((category) => (
-                        <option key={category}>{category}</option>
-                      ))}
-                    </select>
-                  </Field>
-                  <Field name="website" label="Company website (optional)">
-                    <input {...fieldProps('website')} type="url" inputMode="url" autoComplete="url" placeholder="https://" />
-                  </Field>
-                </div>
-              )}
-
-              <Field
-                name="message"
-                label={type === 'project' ? 'About the project' : type === 'vendor' ? 'Brief introduction' : 'Message'}
-                error={errors.message}
-              >
-                <textarea {...fieldProps('message')} rows={5} />
-              </Field>
-
-              <button type="submit" className="button" disabled={status === 'sending'}>
-                {status === 'sending' ? 'Sending…' : enquiries.endpoint ? 'Send enquiry' : 'Continue in your email app'}
-              </button>
-
-              {!enquiries.endpoint && status === 'idle' && (
-                <p className="form__note">This opens your email app with the enquiry written out, ready for you to send.</p>
-              )}
-              {status === 'opened-email' && (
-                <p className="form__note" role="status">
-                  Your email app should now be open with the enquiry ready. It isn’t sent until you press send there. If
-                  nothing opened, write to us at <a href={`mailto:${contact.email}`}>{contact.email}</a>.
-                </p>
-              )}
-              {status === 'error' && (
-                <p className="form__note form__note--error" role="alert">
-                  Sorry, your enquiry couldn’t be sent. Please try again, or email us at{' '}
-                  <a href={`mailto:${contact.email}`}>{contact.email}</a>.
-                </p>
-              )}
-            </form>
-          )}
+          <EnquiryForm key={type} type={type} />
         </div>
 
         <div className="contact__details">

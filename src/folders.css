@@ -1,0 +1,1388 @@
+/*
+ * Home page folder stack. Uses only the existing Studio Srijan tokens
+ * (paper, ink, brand, lavender, stone, line) and type (Cormorant Garamond + Inter).
+ */
+
+.stack-wrap {
+  --header-h: 76px;
+  --head-h: 92px;
+  --tab-h: 30px;
+  --tab-w: 76px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* Side margin of the stack; wide enough on desktop to leave a gutter for the floating index. */
+  --inset: max(88px, (100% - 1264px) / 2);
+  padding-top: var(--section);
+}
+
+.stack-wrap .folder__sheet {
+  width: auto;
+  margin-inline: var(--inset);
+}
+
+.stack-wrap h4 {
+  margin: 0;
+}
+
+/* ---------- A folder ---------- */
+
+.stack {
+  padding-bottom: var(--section);
+}
+
+.folder {
+  /* Folders get a touch more lavender the deeper they sit in the stack. */
+  --tone: color-mix(in srgb, var(--lavender) calc(4% + var(--i) * 2.5%), var(--surface));
+  position: relative;
+  padding-bottom: var(--tab-h);
+  background: var(--tone);
+  scroll-margin-top: calc(var(--header-h) + var(--tab-h));
+}
+
+/* Each folder's tab rises out of the folder in front of it, so the stack reads as one pile. */
+.folder:first-child {
+  margin-top: var(--tab-h);
+}
+
+.folder:last-child {
+  padding-bottom: 0;
+}
+
+.folder__head {
+  position: sticky;
+  top: var(--header-h);
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 24px;
+  min-height: var(--head-h);
+  padding-inline: var(--inset);
+  border-top: 1px solid color-mix(in srgb, var(--lavender) 55%, var(--line));
+  background: var(--tone);
+  box-shadow: 0 -12px 24px -20px rgba(37, 37, 37, 0.35);
+  transition: background-color 0.3s;
+}
+
+.folder__heading {
+  font: inherit;
+}
+
+/* The whole header opens the folder; the subsection links sit above it. */
+
+/* Index tab: staggered across the width like a filing drawer. */
+.folder__tab {
+  position: absolute;
+  bottom: 100%;
+  left: calc(var(--inset) + var(--i) * min(10.5%, 150px));
+  display: grid;
+  place-items: center;
+  width: var(--tab-w);
+  height: var(--tab-h);
+  border: 1px solid color-mix(in srgb, var(--lavender) 55%, var(--line));
+  border-bottom: 0;
+  background: var(--tone);
+  color: var(--brand);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 100%, 0 100%);
+  transition:
+    transform 0.3s var(--ease),
+    background-color 0.3s,
+    color 0.3s;
+}
+
+.folder__head:hover .folder__tab {
+  transform: translateY(-3px);
+}
+
+.folder.is-open .folder__tab {
+  background: var(--brand);
+  color: var(--brand-ink);
+}
+
+.folder__no {
+  color: var(--brand);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+}
+
+.folder__title {
+  font-family: var(--display);
+  font-size: clamp(30px, 3.4vw, 46px);
+  font-weight: 400;
+  line-height: 1.05;
+  transition: color 0.2s;
+}
+
+.folder__head:hover .folder__title {
+  color: var(--brand);
+}
+
+.folder__kicker {
+  color: var(--stone);
+  font-style: italic;
+}
+
+.folder__subs {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px 18px;
+  max-width: 520px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.folder__subs a {
+  color: var(--muted);
+  transition: color 0.2s;
+}
+
+.folder__subs a:hover {
+  color: var(--brand);
+}
+
+/* Open / close mark: a cross that turns into a single line. */
+
+/* ---------- Unfolding contents ---------- */
+
+.folder__body {
+  display: grid;
+  grid-template-rows: 0fr;
+  background: var(--tone);
+  transition: grid-template-rows 0.55s var(--ease);
+}
+
+.folder.is-open .folder__body {
+  grid-template-rows: 1fr;
+}
+
+.folder__clip {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* After it has opened, stop clipping so the side list can stay in view. */
+.folder.is-settled .folder__clip {
+  overflow: visible;
+}
+
+.folder__sheet {
+  position: relative;
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: clamp(32px, 5vw, 80px);
+  width: var(--wrap);
+  margin-bottom: 40px;
+  padding: clamp(48px, 6vw, 88px) clamp(24px, 4vw, 64px);
+  background: var(--paper);
+  box-shadow:
+    0 1px 0 var(--line),
+    0 18px 40px -32px rgba(37, 37, 37, 0.45);
+  opacity: 0;
+  transform: perspective(1400px) rotateX(-6deg) translateY(-24px);
+  transform-origin: top center;
+  transition:
+    opacity 0.45s ease,
+    transform 0.55s var(--ease);
+}
+
+.folder__sheet--full {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.folder.is-open .folder__sheet {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.08s;
+}
+
+/* A measuring rule along the top of the sheet, drawn in as the folder opens. */
+.folder__ruler {
+  position: absolute;
+  top: 18px;
+  right: clamp(24px, 4vw, 64px);
+  left: clamp(24px, 4vw, 64px);
+  height: 7px;
+  border-top: 1px solid var(--lavender);
+  background: repeating-linear-gradient(90deg, var(--lavender) 0 1px, transparent 1px 48px);
+  background-size: 100% 7px;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.9s var(--ease) 0.2s;
+}
+
+.folder.is-open .folder__ruler {
+  transform: scaleX(1);
+}
+
+.folder__ref {
+  position: absolute;
+  top: 30px;
+  right: clamp(24px, 4vw, 64px);
+  color: var(--stone);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.folder__side ol {
+  position: sticky;
+  top: calc(var(--header-h) + var(--head-h) + 24px);
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.folder__side a {
+  display: flex;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  transition: color 0.2s;
+}
+
+.folder__side a:hover {
+  color: var(--brand);
+}
+
+.folder__side-no {
+  min-width: 34px;
+  color: var(--stone);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.9;
+}
+
+.folder__content {
+  display: grid;
+  gap: clamp(48px, 6vw, 80px);
+  min-width: 0;
+}
+
+/* ---------- Parts (subsections) ---------- */
+
+.part {
+  scroll-margin-top: calc(var(--header-h) + var(--head-h) + 24px);
+}
+
+.part__title {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+  color: var(--brand);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+/* Short dimension line after each subsection label. */
+.part__title::after {
+  flex: 0 0 48px;
+  height: 7px;
+  border-right: 1px solid var(--lavender);
+  border-left: 1px solid var(--lavender);
+  background: linear-gradient(var(--lavender), var(--lavender)) center / 100% 1px no-repeat;
+  content: '';
+}
+
+.f-quote {
+  max-width: 22ch;
+  font-family: var(--display);
+  font-size: clamp(30px, 3.6vw, 48px);
+  line-height: 1.15;
+}
+
+.f-statement {
+  max-width: 28ch;
+  font-family: var(--display);
+  font-size: clamp(24px, 2.4vw, 32px);
+  line-height: 1.25;
+}
+
+.f-lead {
+  max-width: 46ch;
+  font-family: var(--display);
+  font-size: clamp(22px, 2.2vw, 28px);
+  line-height: 1.35;
+}
+
+.f-text {
+  max-width: 62ch;
+  margin-top: 14px;
+  color: #4a4642;
+}
+
+.f-list {
+  display: grid;
+  gap: 10px;
+  max-width: 62ch;
+  margin: 0;
+  padding-left: 18px;
+  color: #4a4642;
+}
+
+.f-values {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.f-values li {
+  padding-top: 16px;
+  border-top: 1px solid var(--lavender);
+}
+
+.f-values__no {
+  color: var(--stone);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+}
+
+.f-values h4 {
+  margin: 6px 0 2px;
+  font-family: var(--display);
+  font-size: 30px;
+  font-weight: 400;
+}
+
+.f-values__source {
+  margin-bottom: 12px;
+  color: var(--brand);
+  font-size: 13px;
+  font-style: italic;
+}
+
+.f-values p:last-child {
+  color: #4a4642;
+  font-size: 15px;
+}
+
+/* A drawing register: reference number + entry, ruled. */
+.f-register,
+.f-drawings,
+.f-registers ol {
+  display: grid;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.f-register li,
+.f-drawings li,
+.f-registers li {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: baseline;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.f-register__ref {
+  color: var(--stone);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 02 Principal ---------- */
+
+.f-principal {
+  display: grid;
+  grid-template-columns: minmax(180px, 280px) minmax(0, 1fr);
+  gap: clamp(32px, 5vw, 64px);
+  align-items: start;
+}
+
+.f-principal__portrait {
+  position: sticky;
+  top: calc(var(--header-h) + var(--head-h) + 24px);
+}
+
+.f-principal__portrait .photo {
+  aspect-ratio: 3 / 4;
+}
+
+.f-principal__portrait figcaption {
+  display: grid;
+  margin-top: 12px;
+  font-size: 13px;
+}
+
+.f-principal__name {
+  font-family: var(--display);
+  font-size: 22px;
+}
+
+.f-principal .part + .part {
+  margin-top: clamp(40px, 5vw, 64px);
+}
+
+.f-book {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.f-book__cover {
+  aspect-ratio: 784 / 1141;
+  box-shadow: 8px 8px 0 color-mix(in srgb, var(--lavender) 40%, transparent);
+}
+
+.f-book .arrow-link {
+  margin-top: 18px;
+}
+
+/* ---------- 03 Team ---------- */
+
+.f-figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+.f-figure {
+  display: grid;
+  gap: 6px;
+  padding-top: 14px;
+  border-top: 1px solid var(--lavender);
+}
+
+.f-figure__value {
+  font-family: var(--display);
+  font-size: clamp(48px, 5vw, 72px);
+  line-height: 1;
+}
+
+.f-figure__label {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.f-team-photo {
+  aspect-ratio: 2 / 1;
+}
+
+/* Growth drawn as a dimension line with a tick at each milestone. */
+.f-growth {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+  margin: 0;
+  padding: 28px 0 0;
+  list-style: none;
+}
+
+.f-growth::before {
+  position: absolute;
+  top: 8px;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--brand);
+  content: '';
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 1.1s var(--ease) 0.35s;
+}
+
+.folder.is-open .f-growth::before {
+  transform: scaleX(1);
+}
+
+.f-growth li {
+  position: relative;
+}
+
+.f-growth li::before {
+  position: absolute;
+  top: -26px;
+  left: 0;
+  width: 1px;
+  height: 13px;
+  background: var(--brand);
+  content: '';
+}
+
+.f-growth__year {
+  font-family: var(--display);
+  font-size: 30px;
+  line-height: 1;
+}
+
+.f-growth p {
+  margin-top: 8px;
+  color: #4a4642;
+  font-size: 14px;
+}
+
+/* A slot for content the studio hasn't supplied yet. */
+.reserved {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  padding: 32px;
+  border: 1px dashed var(--stone);
+  background:
+    linear-gradient(to top right, transparent calc(50% - 0.5px), color-mix(in srgb, var(--stone) 35%, transparent) 50%, transparent calc(50% + 0.5px)),
+    linear-gradient(to top left, transparent calc(50% - 0.5px), color-mix(in srgb, var(--stone) 35%, transparent) 50%, transparent calc(50% + 0.5px));
+}
+
+.reserved p {
+  max-width: 48ch;
+  padding: 4px 8px;
+  justify-self: start;
+  background: var(--paper);
+  color: var(--muted);
+}
+
+.reserved a {
+  border-bottom: 1px solid currentColor;
+  color: var(--brand);
+}
+
+.reserved__tag {
+  justify-self: start;
+  padding: 2px 8px;
+  background: var(--paper);
+  color: var(--stone);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.f-members {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.f-members li {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+}
+
+.f-members .photo {
+  margin-bottom: 8px;
+  aspect-ratio: 3 / 4;
+}
+
+.f-members__name {
+  font-family: var(--display);
+  font-size: 22px;
+}
+
+/* ---------- 04 Projects ---------- */
+
+.f-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.f-chips__group {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+}
+
+.f-chips__group > .f-chip {
+  justify-self: start;
+}
+
+/* NCR's cities hang off NCR like a bracket. */
+.f-chips__areas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: 12px;
+  padding: 2px 0 2px 12px;
+  border-left: 1px solid var(--lavender);
+}
+
+.f-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 13px;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s,
+    color 0.2s;
+}
+
+.f-chip:hover {
+  border-color: var(--lavender);
+}
+
+.f-chip[aria-pressed='true'] {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: var(--brand-ink);
+}
+
+.f-chip.is-empty:not([aria-pressed='true']) {
+  color: var(--muted);
+  background: transparent;
+  border-style: dashed;
+}
+
+.f-chip__count {
+  color: var(--stone);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.f-chip[aria-pressed='true'] .f-chip__count {
+  color: var(--lavender);
+}
+
+/* Thumbnail slides out on hover, like pulling a sheet from the file. */
+
+/* Two photos laid over each other like sheets on a desk. */
+
+.f-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 20px;
+  margin: 24px 0 28px;
+}
+
+.f-facts dt {
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.f-facts dd {
+  font-size: 15px;
+}
+
+/* ---------- 05 Clarity ---------- */
+
+.f-registers {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px;
+}
+
+.f-registers ol {
+  border-top: 1px solid var(--ink);
+}
+
+.f-registers li {
+  grid-template-columns: 34px minmax(0, 1fr) 16px;
+  font-size: 15px;
+}
+
+.f-tick {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: var(--brand);
+  stroke-width: 1.5;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.5s ease;
+}
+
+.folder.is-open .f-tick {
+  stroke-dashoffset: 0;
+}
+
+/* Ticks are drawn in one after another, down each register. */
+.f-registers__item:nth-child(2) .f-tick {
+  transition-delay: 0.15s;
+}
+.f-registers__item:nth-child(3) .f-tick {
+  transition-delay: 0.3s;
+}
+.f-registers__item:nth-child(4) .f-tick {
+  transition-delay: 0.45s;
+}
+.f-registers li:nth-child(2) .f-tick {
+  transition-duration: 0.7s;
+}
+.f-registers li:nth-child(3) .f-tick {
+  transition-duration: 0.9s;
+}
+
+/* ---------- 06 Services ---------- */
+
+.f-services {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(28px, 4vw, 56px);
+}
+
+.f-drawings {
+  border-top: 1px solid var(--ink);
+}
+
+.f-tiers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 20px 0 24px;
+}
+
+.f-tiers button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 13px;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s,
+    color 0.2s;
+}
+
+.f-tiers button:hover {
+  border-color: var(--lavender);
+}
+
+.f-tiers button[aria-pressed='true'] {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: var(--brand-ink);
+}
+
+/* Construction tiers as nested rooms on a plan. */
+.f-room {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  padding: clamp(14px, 2vw, 22px);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  transition:
+    border-color 0.3s,
+    background-color 0.3s,
+    color 0.3s;
+}
+
+.f-room.is-in {
+  border-color: var(--lavender);
+  background: color-mix(in srgb, var(--lavender) 9%, transparent);
+  color: var(--ink);
+}
+
+.f-room.is-selected {
+  border: 1.5px solid var(--brand);
+}
+
+.f-room__name {
+  font-family: var(--display);
+  font-size: 22px;
+  line-height: 1.1;
+}
+
+.f-room.is-in > .f-room__name {
+  color: var(--brand);
+}
+
+.f-room__adds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  font-size: 14px;
+}
+
+.f-room__adds ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.f-room__adds li::before {
+  margin-right: 6px;
+  color: var(--stone);
+  content: '—';
+}
+
+.f-room__group {
+  color: var(--stone);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Contact details as a drawing's title block. */
+
+/* ---------- Floating index ---------- */
+
+.findex {
+  position: fixed;
+  top: 50%;
+  right: 20px;
+  z-index: 40;
+  opacity: 0;
+  transform: translate(12px, -50%);
+  transition:
+    opacity 0.35s,
+    transform 0.35s var(--ease);
+  pointer-events: none;
+}
+
+.findex.is-visible {
+  opacity: 1;
+  transform: translate(0, -50%);
+  pointer-events: auto;
+}
+
+.findex__current {
+  display: none;
+}
+
+.findex__list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 10px 0;
+  list-style: none;
+}
+
+.findex__list a {
+  display: grid;
+  grid-template-columns: auto auto 6px;
+  justify-content: end;
+  align-items: center;
+  gap: 10px;
+  padding: 3px 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.findex__no {
+  letter-spacing: 0.1em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Names show on hover/focus and for the current folder. */
+.findex__name {
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 0;
+  transition:
+    max-width 0.35s var(--ease),
+    opacity 0.25s;
+}
+
+.findex:hover .findex__name,
+.findex:focus-within .findex__name {
+  max-width: 180px;
+  opacity: 1;
+}
+
+.findex__list {
+  padding: 10px 10px;
+  transition:
+    background-color 0.25s,
+    box-shadow 0.25s;
+}
+
+.findex:hover .findex__list,
+.findex:focus-within .findex__list {
+  background: var(--paper);
+  box-shadow: 0 10px 30px -18px rgba(37, 37, 37, 0.5);
+}
+
+.findex__list a.is-active {
+  color: var(--brand);
+  font-weight: 500;
+}
+
+.findex__list a:hover {
+  color: var(--brand);
+}
+
+/* Small ring: filled while that folder is open. */
+.findex__state {
+  width: 6px;
+  height: 6px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+
+.findex__state.is-open {
+  background: currentColor;
+}
+
+/* ---------- Tablet and below ---------- */
+
+@media (max-width: 1100px) {
+  .stack-wrap {
+    --inset: 24px;
+  }
+
+  .folder__subs {
+    display: none;
+  }
+
+  .folder__head {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .f-principal {
+    grid-template-columns: 1fr;
+  }
+
+  .f-principal__portrait {
+    position: static;
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 20px;
+    align-items: end;
+  }
+
+  .f-registers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* The index becomes a bar at the bottom of the screen. */
+  .findex {
+    top: auto;
+    right: 16px;
+    bottom: 16px;
+    left: 16px;
+    transform: translateY(12px);
+  }
+
+  .findex.is-visible {
+    transform: none;
+  }
+
+  .findex__current {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 48px;
+    padding: 0 18px;
+    border: 1px solid var(--brand);
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 15px;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: 0 10px 30px -18px rgba(37, 37, 37, 0.5);
+  }
+
+  .findex__current-no {
+    color: var(--brand);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+  }
+
+  .findex__current-of {
+    margin-left: auto;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .findex__list {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 8px);
+    left: 0;
+    display: none;
+    padding: 8px 18px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    box-shadow: 0 10px 30px -18px rgba(37, 37, 37, 0.5);
+  }
+
+  .findex.is-expanded .findex__list {
+    display: grid;
+  }
+
+  .findex__list a {
+    grid-template-columns: 34px minmax(0, 1fr) 8px;
+    justify-content: stretch;
+    min-height: 44px;
+    font-size: 15px;
+  }
+
+  .findex__name {
+    max-width: none;
+    opacity: 1;
+  }
+
+  /* Leave room for the bar at the very end of the page. */
+  .stack {
+    padding-bottom: calc(var(--section) + 40px);
+  }
+}
+
+@media (max-width: 760px) {
+  .stack-wrap {
+    --header-h: 64px;
+    --head-h: 68px;
+    --tab-h: 24px;
+    --tab-w: 52px;
+  }
+
+  
+
+  
+
+  .stack-wrap {
+    --inset: 20px;
+  }
+
+  .folder__head {
+    gap: 12px;
+  }
+
+  
+
+  .folder__tab {
+    left: calc(var(--inset) + var(--i) * min(11%, 44px));
+    font-size: 11px;
+  }
+
+  .folder__title {
+    font-size: 27px;
+  }
+
+  .stack-wrap .folder__sheet {
+    grid-template-columns: 1fr;
+    margin-inline: 0;
+    margin-bottom: 0;
+    padding: 52px 20px 48px;
+  }
+
+  /* The subsection list becomes a scrolling strip at the top of the sheet. */
+  .folder__side {
+    margin-inline: -20px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .folder__side ol {
+    position: static;
+    display: flex;
+    gap: 6px;
+    padding: 0 20px;
+  }
+
+  .folder__side a {
+    gap: 8px;
+    min-height: 40px;
+    align-items: center;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    white-space: nowrap;
+  }
+
+  .folder__side-no {
+    min-width: 0;
+    line-height: 1;
+  }
+
+  .f-values,
+.f-registers,
+.f-services,
+.f-figures,
+.f-growth {
+    grid-template-columns: 1fr;
+  }
+
+  .f-growth {
+    gap: 20px;
+    padding: 0 0 0 24px;
+  }
+
+  .f-growth::before {
+    top: 4px;
+    right: auto;
+    bottom: 4px;
+    width: 1px;
+    height: auto;
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+
+  .folder.is-open .f-growth::before {
+    transform: scaleY(1);
+  }
+
+  .f-growth li::before {
+    top: 12px;
+    left: -30px;
+    width: 13px;
+    height: 1px;
+  }
+
+  /* Each filter group becomes one row that scrolls sideways. */
+  
+
+  .f-chips {
+    flex-wrap: nowrap;
+    margin-inline: -20px;
+    padding: 0 20px 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .f-chip {
+    flex: none;
+  }
+
+  .f-chips__group {
+    display: flex;
+    width: auto;
+  }
+
+  .f-chips__areas {
+    flex-wrap: nowrap;
+    margin-left: 0;
+    padding: 0 6px 0 8px;
+  }
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  .f-book {
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  
+}
+
+/* ---------- Reduced motion: everything appears in its final state ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .folder__body {
+    transition: none;
+  }
+
+  .folder__sheet {
+    transform: none;
+  }
+
+  .folder__ruler,
+  .f-growth::before {
+    transform: none !important;
+  }
+
+  .f-tick {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* On pages, the folders follow the page heading directly. */
+.folder-page__head + .stack-wrap,
+.page + .stack-wrap {
+  padding-top: 0;
+}
+
+/* ---------- Folders on pages (About, Team, Services) ---------- */
+
+/* Same header as a folder on the stack, without the open/close control. */
+.folder__label {
+  display: flex;
+  align-items: baseline;
+  gap: 20px;
+  padding: 20px 0;
+}
+
+.stack-wrap--page .folder__head {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+/* Pages have no floating index, so folders line up with the page heading. */
+@media (min-width: 1101px) {
+  .stack-wrap--page {
+    --inset: max(24px, (100% - 1320px) / 2);
+  }
+}
+
+/* ---------- Portfolio filters ---------- */
+
+.pf {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 32px clamp(24px, 4vw, 56px);
+  padding: 28px 0;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+
+.pf__label {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 14px;
+  color: var(--brand);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.pf__label::after {
+  flex: 0 0 40px;
+  height: 7px;
+  border-right: 1px solid var(--lavender);
+  border-left: 1px solid var(--lavender);
+  background: linear-gradient(var(--lavender), var(--lavender)) center / 100% 1px no-repeat;
+  content: '';
+}
+
+.pf__result {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 20px 0 40px;
+  font-size: 14px;
+}
+
+.pf__clear {
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  background: none;
+  color: var(--brand);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+@media (max-width: 1100px) {
+  .pf {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .folder__label {
+    gap: 12px;
+    padding: 14px 0;
+  }
+
+  /* Each filter group becomes one row that scrolls sideways. */
+  .pf .f-chips {
+    flex-wrap: nowrap;
+    margin-inline: -20px;
+    padding: 0 20px 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .pf .f-chip {
+    flex: none;
+  }
+
+  .pf .f-chips__group {
+    display: flex;
+    width: auto;
+  }
+
+  .pf .f-chips__areas {
+    flex-wrap: nowrap;
+    margin-left: 0;
+    padding: 0 6px 0 8px;
+  }
+}
+
+/* ---------- Creativity: selected work ---------- */
+
+.f-work {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  margin: 8px 0 28px;
+  padding: 0;
+  list-style: none;
+}
+
+.f-work a {
+  display: grid;
+  gap: 4px;
+}
+
+.f-work .photo {
+  margin-bottom: 8px;
+  aspect-ratio: 3 / 4;
+  transition: filter 0.4s;
+}
+
+.f-work a:hover .photo {
+  filter: grayscale(1) contrast(1.1);
+}
+
+.f-work__title {
+  font-family: var(--display);
+  font-size: 20px;
+  line-height: 1.2;
+  transition: color 0.2s;
+}
+
+.f-work a:hover .f-work__title {
+  color: var(--brand);
+}
+
+.f-work__place {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+@media (max-width: 1100px) {
+  .f-work {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* A headline that runs across the page rather than down it. */
+.page__title--wide {
+  max-width: 30ch;
+}

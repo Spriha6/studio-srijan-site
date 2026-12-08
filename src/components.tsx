@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
+import type { CSSProperties } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { asset, contact, projects, studio, telHref, whatsappHref } from './content'
+import { asset, contact, principal, projects, studio, telHref, whatsappHref } from './content'
 import type { Project } from './content'
+import './home.css'
 
 const INTRO_KEY = 'srijan-intro-seen'
 const INTRO_MS = 3400
@@ -153,7 +155,7 @@ export function HeroSlides() {
           loading={i === 0 ? 'eager' : 'lazy'}
         />
       ))}
-      <Link to={`/projects/${current.slug}`} className="hero-slides__caption" aria-live={paused ? 'polite' : 'off'}>
+      <Link to={`/portfolio/${current.slug}`} className="hero-slides__caption" aria-live={paused ? 'polite' : 'off'}>
         <span>{current.title}</span>
         <span className="hero-slides__location">{current.location}</span>
       </Link>
@@ -171,7 +173,7 @@ export function HeroSlides() {
 
 export function ProjectCard({ project, index }: { project: Project; index: number }) {
   return (
-    <Link to={`/projects/${project.slug}`} className="project-card">
+    <Link to={`/portfolio/${project.slug}`} className="project-card">
       <Photo src={project.images[0]} alt={`${project.title}, ${project.location}`} label={`Project ${String(index + 1).padStart(2, '0')} · photo`} />
       <div className="project-card__meta">
         <h3 className="project-card__title">{project.title}</h3>
@@ -188,7 +190,8 @@ const YEAR = new Date().getFullYear()
 
 const NAV = [
   ['/', 'Home'],
-  ['/projects', 'Projects'],
+  ['/portfolio', 'Portfolio'],
+  ['/services', 'Services'],
   ['/about', 'About'],
   ['/team', 'Team'],
 ] as const
@@ -226,52 +229,94 @@ function Header() {
   )
 }
 
-function Footer() {
+/**
+ * The site footer: the contact sheet, on every page. On the home page it is section
+ * 04 of the folder stack, so it carries that number.
+ */
+function Footer({ home }: { home: boolean }) {
+  const social = contact.social.filter((item) => item.url)
+  const whatsapp = whatsappHref()
   return (
-    <footer className="footer">
-      <div className="wrap footer__grid">
+    <footer id="contact" className="site-contact h-sheet h-sheet--dark" style={{ '--i': 4 } as CSSProperties} aria-labelledby="contact-title">
+      <span className="h-tab" aria-hidden="true">
+        {home && <span>04</span>} Contact
+      </span>
+      <div className="h-contact__grid">
         <div>
-          <img src={asset('/brand/logo-white.png')} alt={studio.name} className="footer__logo" />
-          <p className="footer__tagline">{studio.tagline}</p>
+          {home && <p className="h-head__no">04 / 04</p>}
+          <h2 id="contact-title" className="display h-contact__title">
+            Have a project in mind?
+          </h2>
+          <div className="h-contact__actions">
+            <Link to="/contact" className="h-contact__action">
+              <span className="h-contact__kind">Client enquiry</span>
+              <span className="h-contact__note">A new home, building or interior</span>
+            </Link>
+            <Link to="/contact?type=vendor" className="h-contact__action">
+              <span className="h-contact__kind">Vendor enquiry</span>
+              <span className="h-contact__note">Products, materials and contracting</span>
+            </Link>
+          </div>
         </div>
-        <div>
-          <p className="label">Visit</p>
-          <address>
-            {contact.address.map((line) => (
-              <span key={line}>{line}</span>
-            ))}
-          </address>
-          <p className="footer__muted">{contact.hours}</p>
-          <Link to="/location" className="footer__link">
-            Map &amp; directions
-          </Link>
-        </div>
-        <div>
-          <p className="label">Contact</p>
-          <a href={`mailto:${contact.email}`}>{contact.email}</a>
-          {contact.phones.map((phone) => (
-            <a key={phone} href={telHref(phone)}>
-              {phone}
-            </a>
-          ))}
-          {whatsappHref() && (
-            <a href={whatsappHref()} target="_blank" rel="noreferrer">
-              WhatsApp
-            </a>
-          )}
-        </div>
-        <div>
-          <p className="label">Follow</p>
-          {contact.social.map((item) => (
-            <a key={item.url} href={item.url} target="_blank" rel="noreferrer" aria-label={`${studio.name} on ${item.label} (opens in a new tab)`}>
-              {item.label}
-            </a>
-          ))}
-        </div>
+
+        <dl className="h-tblock">
+          <div>
+            <dt>Studio</dt>
+            <dd>
+              <a href={contact.mapUrl} target="_blank" rel="noreferrer">
+                {contact.address.join(', ')}
+              </a>
+              <span className="h-tblock__muted">{contact.hours}</span>
+              <Link to="/location" className="h-tblock__link">
+                Map &amp; directions
+              </Link>
+            </dd>
+          </div>
+          <div>
+            <dt>Principal Architect</dt>
+            <dd>
+              <Link to="/principal-architect">{principal.name}</Link>
+            </dd>
+          </div>
+          <div>
+            <dt>Email</dt>
+            <dd>
+              <a href={`mailto:${contact.email}`}>{contact.email}</a>
+            </dd>
+          </div>
+          <div>
+            <dt>Phone</dt>
+            <dd className="h-tblock__inline">
+              {contact.phones.map((phone) => (
+                <a key={phone} href={telHref(phone)}>
+                  {phone}
+                </a>
+              ))}
+              {whatsapp && (
+                <a href={whatsapp} target="_blank" rel="noreferrer">
+                  WhatsApp
+                </a>
+              )}
+            </dd>
+          </div>
+          <div>
+            <dt>Social</dt>
+            <dd className="h-tblock__inline">
+              {social.map((item) => (
+                <a key={item.url} href={item.url} target="_blank" rel="noreferrer" aria-label={`${studio.name} on ${item.label} (opens in a new tab)`}>
+                  {item.label}
+                </a>
+              ))}
+            </dd>
+          </div>
+        </dl>
       </div>
-      <div className="wrap footer__base">
-        © {YEAR} {studio.name}. Est. {studio.founded}.
-      </div>
+      <p className="site-contact__base">
+        <span>
+          © {YEAR} {studio.name}. Est. {studio.founded}.
+        </span>
+        <span>{studio.tagline}</span>
+      </p>
     </footer>
   )
 }
@@ -295,7 +340,7 @@ export function Layout() {
       <main id="main">
         <Outlet />
       </main>
-      <Footer />
+      <Footer home={pathname === '/'} />
       <WhatsAppButton />
     </>
   )

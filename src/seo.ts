@@ -15,7 +15,7 @@ function setMeta(attr: 'name' | 'property', key: string, value: string) {
 
 /**
  * Per-page title, description, canonical URL and social preview tags.
- * `path` is the page's path on studiosrijan.com, e.g. "/projects".
+ * `path` is the page's path on studiosrijan.com, e.g. "/portfolio".
  */
 export function usePageMeta({ title, description, path, image }: { title?: string; description: string; path: string; image?: string }) {
   useEffect(() => {

@@ -4,7 +4,7 @@ import { defineConfig } from 'vite'
 import type { Plugin } from 'vite'
 
 const SITE_URL = 'https://www.studiosrijan.com'
-const PAGES = ['/', '/projects', '/about', '/team', '/principal-architect', '/location', '/contact']
+const PAGES = ['/', '/portfolio', '/services', '/about', '/team', '/principal-architect', '/location', '/contact']
 
 /** Writes sitemap.xml at build time, with a page for every project slug in src/content.ts. */
 function sitemap(): Plugin {
@@ -13,7 +13,7 @@ function sitemap(): Plugin {
     apply: 'build',
     generateBundle() {
       const content = readFileSync(new URL('./src/content.ts', import.meta.url), 'utf8')
-      const slugs = [...content.matchAll(/^\s*slug: '([^']+)'/gm)].map((match) => `/projects/${match[1]}`)
+      const slugs = [...content.matchAll(/^\s*slug: '([^']+)'/gm)].map((match) => `/portfolio/${match[1]}`)
       const urls = [...PAGES, ...slugs].map((path) => `  <url><loc>${SITE_URL}${path}</loc></url>`).join('\n')
       this.emitFile({
         type: 'asset',

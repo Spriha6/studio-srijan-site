@@ -16,11 +16,50 @@ export type Discipline = 'Architecture' | 'Interior Design' | 'Management'
 /** URL-friendly name, e.g. "Interior Design" → "interior-design". */
 export const disciplineSlug = (discipline: Discipline) => discipline.toLowerCase().replace(/\s+/g, '-')
 
+// ---------------------------------------------------------------------------
+// Project index: locations, project types and design styles
+// ---------------------------------------------------------------------------
+
+/** Locations the studio works in. NCR groups its cities; filtering by NCR shows all of them. */
+export const locations = [
+  { id: 'delhi', label: 'Delhi' },
+  {
+    id: 'ncr',
+    label: 'NCR',
+    areas: [
+      { id: 'gurgaon', label: 'Gurgaon' },
+      { id: 'noida', label: 'Noida' },
+      { id: 'greater-noida', label: 'Greater Noida' },
+      { id: 'jhajjar', label: 'Jhajjar' },
+      { id: 'sonipat', label: 'Sonipat' },
+    ],
+  },
+  { id: 'varanasi', label: 'Varanasi' },
+  { id: 'coimbatore', label: 'Coimbatore' },
+  { id: 'mathura', label: 'Mathura' },
+  { id: 'kishangarh', label: 'Kishangarh' },
+] as const
+
+type LocationEntry = (typeof locations)[number]
+export type PlaceId = Exclude<LocationEntry['id'], 'ncr'> | Extract<LocationEntry, { areas: unknown }>['areas'][number]['id']
+
+export const projectTypes = ['Residential', 'Commercial', 'Hospitality', 'Industrial', 'Retail', 'Office'] as const
+export type ProjectType = (typeof projectTypes)[number]
+
+export const designStyles = ['Modern Minimalist', 'Modern Contemporary', 'Neo Classical', 'Classical'] as const
+export type DesignStyle = (typeof designStyles)[number]
+
 export interface Project {
   slug: string
   title: string
   discipline: Discipline
   category: Category
+  /** Utility, e.g. Residential. `category` is the finer kind within it. */
+  type: ProjectType
+  /** City, for the location filter. */
+  place: PlaceId
+  /** Only set where the studio has confirmed it. TODO(owner): add styles for the remaining projects. */
+  style?: DesignStyle
   location: string
   /** e.g. "Upcoming". Omit for completed work. */
   status?: string
@@ -115,6 +154,8 @@ const images = (folder: string) => [asset(`/projects/${folder}/1.jpg`), asset(`/
 export const projects: Project[] = [
   {
     slug: 'dera-mandi-farm-house',
+    type: 'Residential',
+    place: 'delhi',
     title: 'Dera Mandi Farm House',
     discipline: 'Architecture',
     category: 'Farmhouses',
@@ -124,6 +165,8 @@ export const projects: Project[] = [
   },
   {
     slug: 'gurugram-villas',
+    type: 'Residential',
+    place: 'gurgaon',
     title: 'Gurugram Villas',
     discipline: 'Architecture',
     category: 'Residences',
@@ -133,6 +176,8 @@ export const projects: Project[] = [
   },
   {
     slug: 'varanasi-residences',
+    type: 'Residential',
+    place: 'varanasi',
     title: 'Varanasi Residences',
     discipline: 'Architecture',
     category: 'Residences',
@@ -142,6 +187,8 @@ export const projects: Project[] = [
   },
   {
     slug: 'coimbatore-residential-complex',
+    type: 'Residential',
+    place: 'coimbatore',
     title: 'Coimbatore Residential Complex',
     discipline: 'Architecture',
     category: 'Residential complex',
@@ -152,6 +199,8 @@ export const projects: Project[] = [
   },
   {
     slug: 'new-delhi-residences',
+    type: 'Residential',
+    place: 'delhi',
     title: 'New Delhi Residences',
     discipline: 'Architecture',
     category: 'Residences',
@@ -161,6 +210,8 @@ export const projects: Project[] = [
   },
   {
     slug: 'noida-residences',
+    type: 'Residential',
+    place: 'noida',
     title: 'Noida Residences',
     discipline: 'Architecture',
     category: 'Residences',
@@ -170,6 +221,8 @@ export const projects: Project[] = [
   },
   {
     slug: 'mathura-residence',
+    type: 'Residential',
+    place: 'mathura',
     title: 'Mathura Residence',
     discipline: 'Architecture',
     category: 'Residences',
@@ -179,6 +232,10 @@ export const projects: Project[] = [
   },
   {
     slug: 'noida-contemporary-residence',
+    type: 'Residential',
+    place: 'noida',
+    // Style taken from the project's own title. TODO(owner): confirm.
+    style: 'Modern Contemporary',
     title: 'Contemporary Residence',
     discipline: 'Architecture',
     category: 'Residences',
@@ -188,6 +245,8 @@ export const projects: Project[] = [
   },
   {
     slug: 'noida-farm-house',
+    type: 'Residential',
+    place: 'noida',
     title: 'Noida Farm House',
     discipline: 'Architecture',
     category: 'Farmhouses',
@@ -197,6 +256,10 @@ export const projects: Project[] = [
   },
   {
     slug: 'new-delhi-facades',
+    type: 'Residential',
+    place: 'delhi',
+    // Style taken from the project's own title. TODO(owner): confirm.
+    style: 'Classical',
     title: 'Classical Facades',
     discipline: 'Architecture',
     category: 'Residences',
@@ -225,6 +288,8 @@ export const contact = {
     { label: 'LinkedIn', url: 'https://www.linkedin.com/company/studio-srijan/' },
     { label: 'Facebook', url: 'https://www.facebook.com/p/Studio-Srijan-100064842410089/' },
     { label: 'X / Twitter', url: 'https://twitter.com/studiosrijan' },
+    // TODO(owner): paste the studio's YouTube channel link; until then it shows as "link to come".
+    { label: 'YouTube', url: '' },
   ],
 }
 
@@ -363,3 +428,90 @@ export const principal = {
     },
   ] as MediaLink[],
 }
+
+// ---------------------------------------------------------------------------
+// Team
+// ---------------------------------------------------------------------------
+
+export interface TeamMember {
+  name: string
+  role: string
+  photo?: string
+}
+
+/** TODO(owner): add all team members (name, role, optional photo under /public/people). A placeholder shows until then. */
+export const members: TeamMember[] = []
+
+// ---------------------------------------------------------------------------
+// Clarity (transparency) and Commitment (services), from the 2026 site structure
+// ---------------------------------------------------------------------------
+
+export const clarity = [
+  { code: 'F', name: 'Fee', items: ['Lump Sum', 'Payment Schedule'] },
+  { code: 'D', name: 'Drawings Management', items: ['Designs', 'Visualisation', 'Updated Drawings'] },
+  { code: 'T', name: 'Task Management', items: ['Task List', 'Sequence', 'Schedule'] },
+  { code: 'V', name: 'Vendor Management', items: ['Agreement', 'Payment Schedule', 'Bill Certification'] },
+]
+
+export interface ServiceGroup {
+  /** Heading for the group; omitted where the structure lists the items directly. */
+  name?: string
+  items: string[]
+}
+
+/**
+ * Construction services build on each other: each tier includes the one before it,
+ * plus the work listed in `adds`.
+ */
+export interface ConstructionTier {
+  name: string
+  /** The tier this one includes (the one before it). */
+  includes?: string
+  adds: ServiceGroup[]
+}
+
+export const commitment = {
+  architecture: ['Layout Design', 'Elevation Design', 'Architectural GFC', 'Structural GFC', 'MEP GFC'],
+  interiors: ['Design Concept', 'Design Development', 'Design Visualisation', 'Interior GFC', 'Material Palette', 'Colour Palette'],
+  construction: [
+    {
+      name: 'Construction Audit',
+      adds: [{ items: ['Task List', 'Site Visit', 'Reporting', 'Escalation'] }],
+    },
+    {
+      name: 'Construction Monitoring',
+      includes: 'Construction Audit',
+      adds: [
+        { name: 'Vendors', items: ['Preferred Vendor List', 'Sourcing', 'Payment Schedule', 'Bill Certification'] },
+        { name: 'Work', items: ['Sequence', 'Schedule', 'Budget'] },
+      ],
+    },
+    {
+      name: 'Construction Management',
+      includes: 'Construction Monitoring',
+      adds: [
+        { name: 'Planning', items: ['Labour', 'Material', 'Activities'] },
+        { name: 'Reporting', items: ['Labour', 'Material', 'Activities'] },
+        { name: 'Follow-up', items: ['Material', 'Vendor'] },
+      ],
+    },
+    {
+      name: 'Project Management',
+      includes: 'Construction Management',
+      adds: [{ items: ['Budget Monitoring', 'Liaisoning'] }],
+    },
+  ] as ConstructionTier[],
+}
+
+/** The three service phases as summarised on the home page (the 2026 homepage brief). Details stay in `commitment`. */
+export const commitmentOverview = [
+  { name: 'Architecture', items: commitment.architecture },
+  {
+    name: 'Interiors',
+    items: ['Design Concept', 'Design Development', 'Design Visualisation', 'Interior GFC', 'Material and Colour Palettes'],
+  },
+  {
+    name: 'Construction',
+    items: ['Construction Audit', 'Construction Monitoring', 'Vendor Management', 'Construction Management', 'Project Management', 'Budget Monitoring'],
+  },
+]

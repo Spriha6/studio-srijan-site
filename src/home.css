@@ -1,0 +1,1427 @@
+/*
+ * Home page: five sheets. Existing Studio Srijan tokens and type only.
+ */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.home,
+.site-contact {
+  --header-h: 76px;
+  --tab-h: 34px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --inset: max(88px, (100% - 1264px) / 2);
+}
+
+/* ---------- Split-flap ---------- */
+
+.flap-board {
+  display: inline-block;
+  font-size: clamp(26px, 6.2vw, 84px);
+}
+
+.flap-board__cells {
+  display: inline-flex;
+  gap: 0.06em;
+}
+
+.flap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 0.78em;
+  height: 1.12em;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--body);
+  font-size: 1em;
+  font-weight: 500;
+  line-height: 1;
+  perspective: 300px;
+}
+
+/* The hinge across the middle of each flap. */
+.flap::after {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: rgba(0, 0, 0, 0.55);
+  content: '';
+}
+
+.flap::before {
+  position: absolute;
+  inset: 0 0 50%;
+  background: rgba(255, 255, 255, 0.05);
+  content: '';
+}
+
+.flap.is-blank {
+  background: color-mix(in srgb, var(--ink) 88%, var(--paper));
+}
+
+.flap__char {
+  display: block;
+  font-size: 0.74em;
+  animation: flap-in 0.14s ease-out;
+  transform-origin: 50% 50%;
+}
+
+@keyframes flap-in {
+  from {
+    opacity: 0.2;
+    transform: rotateX(-75deg);
+  }
+}
+
+.flap-board--paper .flap {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.flap-board--paper .flap::after {
+  background: rgba(37, 37, 37, 0.28);
+}
+
+.flap-board--paper .flap.is-blank {
+  background: color-mix(in srgb, var(--paper) 86%, var(--ink));
+}
+
+/* ---------- Sheets and folder tabs ---------- */
+
+.h-sheet {
+  position: relative;
+  z-index: 1;
+  padding: clamp(72px, 7vw, 112px) var(--inset) clamp(96px, 10vw, 140px);
+  background: var(--paper);
+  box-shadow: 0 -18px 40px -30px rgba(37, 37, 37, 0.45);
+  scroll-margin-top: var(--header-h);
+}
+
+.h-sheet--dark {
+  --line: #3b3936;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* A tab staggered across the width, rising out of the sheet above. */
+.h-tab {
+  position: absolute;
+  bottom: 100%;
+  left: calc(var(--inset) + (var(--i) - 1) * min(18%, 260px));
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: var(--tab-h);
+  padding: 0 22px;
+  background: inherit;
+  color: var(--brand);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 100%, 0 100%);
+}
+
+.h-sheet--dark .h-tab {
+  color: var(--lavender);
+}
+
+.h-tab span {
+  opacity: 0.6;
+}
+
+.h-inner > * {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.7s ease,
+    transform 0.8s var(--ease);
+}
+
+.h-inner.is-in > * {
+  opacity: 1;
+  transform: none;
+}
+
+.h-inner.is-in > :nth-child(2) {
+  transition-delay: 0.12s;
+}
+
+.h-inner.is-in > :nth-child(3) {
+  transition-delay: 0.24s;
+}
+
+.h-inner.is-in > :nth-child(4) {
+  transition-delay: 0.36s;
+}
+
+/* Section heading: number, split-flap word, one-line message. */
+.h-head {
+  display: grid;
+  gap: 18px;
+  margin-bottom: clamp(48px, 6vw, 88px);
+}
+
+.h-head__no {
+  color: var(--brand);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+}
+
+.h-sheet--dark .h-head__no {
+  color: var(--lavender);
+}
+
+.h-head__word {
+  font: inherit;
+}
+
+.h-head .flap-board {
+  font-size: min(84px, calc((100vw - 2 * var(--inset)) / 8.8));
+}
+
+@media (min-width: 1101px) {
+  .h-head {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: clamp(32px, 4vw, 64px);
+    align-items: end;
+  }
+
+  .h-head__no {
+    grid-column: 1 / -1;
+  }
+
+  .h-head__message {
+    padding-bottom: 0.1em;
+  }
+}
+
+.h-head__message {
+  font-family: var(--display);
+  font-size: clamp(30px, 3.6vw, 52px);
+  font-style: italic;
+  line-height: 1.1;
+}
+
+/* Corner registration marks, drawn in. */
+.h-corner {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-color: var(--brand);
+  border-style: solid;
+  border-width: 0;
+  pointer-events: none;
+}
+
+.h-corner--tl {
+  top: -10px;
+  left: -10px;
+  border-top-width: 1px;
+  border-left-width: 1px;
+}
+
+.h-corner--br {
+  right: -10px;
+  bottom: -10px;
+  border-right-width: 1px;
+  border-bottom-width: 1px;
+}
+
+/* Line drawings: strokes draw themselves in. */
+.draw {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.draw > * {
+  stroke-dasharray: 400;
+  stroke-dashoffset: 400;
+  animation: draw-in 1.4s var(--ease) forwards;
+}
+
+.draw .draw-fill {
+  fill: currentColor;
+  fill-opacity: 0.18;
+}
+
+@keyframes draw-in {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ---------- 01 Introduction ---------- */
+
+.h-intro {
+  --p: 0;
+  position: sticky;
+  top: var(--header-h);
+  z-index: 0;
+  display: grid;
+  align-content: center;
+  min-height: calc(100svh - var(--header-h));
+  padding-top: 32px;
+  padding-bottom: 96px;
+  box-shadow: none;
+}
+
+.h-intro__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: clamp(40px, 6vw, 96px);
+  align-items: center;
+  /* As the next sheet slides over, the intro recedes. */
+  opacity: calc(1 - var(--p) * 0.7);
+  transform: translateY(calc(var(--p) * -48px)) scale(calc(1 - var(--p) * 0.03));
+}
+
+.h-intro__label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+/* A dial showing the time in New Delhi. */
+.h-clock {
+  display: inline-flex;
+  align-items: center;
+  padding-left: 14px;
+  border-left: 1px solid var(--line);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.h-clock__dial {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--brand);
+  stroke-linecap: round;
+  stroke-width: 1.2;
+}
+
+.h-clock__dial line {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.h-intro__line {
+  display: block;
+}
+
+.h-intro__title {
+  max-width: 16ch;
+  font-size: clamp(42px, 5.6vw, 88px);
+}
+
+.h-intro__lead {
+  max-width: 46ch;
+  margin-top: 24px;
+  color: var(--muted);
+  font-size: 17px;
+}
+
+.h-board {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+  margin-top: clamp(32px, 4vw, 56px);
+}
+
+.h-board .flap-board {
+  font-size: clamp(22px, 3.4vw, 50px);
+}
+
+.h-board__row {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.h-board__words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.h-board__words a {
+  display: inline-block;
+  padding: 6px 0;
+  border-bottom: 1px solid transparent;
+  color: var(--muted);
+  transition:
+    color 0.2s,
+    border-color 0.2s;
+}
+
+.h-board__words a:hover,
+.h-board__words a.is-current {
+  border-bottom-color: var(--brand);
+  color: var(--brand);
+}
+
+.h-board__no {
+  color: var(--stone);
+}
+
+.h-board__toggle {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  font-size: 9px;
+  cursor: pointer;
+}
+
+.h-board__toggle:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+.h-intro__figure {
+  position: relative;
+  align-self: stretch;
+  max-height: calc(100svh - var(--header-h) - 160px);
+  min-height: 380px;
+}
+
+.h-intro__frame {
+  position: relative;
+  display: block;
+  height: 100%;
+  overflow: hidden;
+}
+
+.h-intro__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.h-intro__img--mono {
+  filter: grayscale(1) contrast(1.15);
+}
+
+/* The colour photograph develops up from the ground line, like a print. */
+.h-intro__img--colour {
+  clip-path: inset(100% 0 0 0);
+  animation: develop-up 1.8s var(--ease) 0.5s forwards;
+}
+
+@keyframes develop-up {
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.h-intro__figure figcaption {
+  position: absolute;
+  right: 0;
+  bottom: -30px;
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+
+/* Dimension lines along the top and side of the photograph. */
+.h-dim {
+  position: absolute;
+  pointer-events: none;
+}
+
+.h-dim--top {
+  top: -22px;
+  right: 0;
+  left: 0;
+  height: 9px;
+  border-right: 1px solid var(--brand);
+  border-left: 1px solid var(--brand);
+  background: linear-gradient(var(--brand), var(--brand)) center / 100% 1px no-repeat;
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: grow-x 1.1s var(--ease) 0.2s forwards;
+}
+
+.h-dim--side {
+  top: 0;
+  bottom: 0;
+  left: -22px;
+  width: 9px;
+  border-top: 1px solid var(--brand);
+  border-bottom: 1px solid var(--brand);
+  background: linear-gradient(var(--brand), var(--brand)) center / 1px 100% no-repeat;
+  transform: scaleY(0);
+  transform-origin: bottom;
+  animation: grow-y 1.1s var(--ease) 0.4s forwards;
+}
+
+@keyframes grow-x {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes grow-y {
+  to {
+    transform: scaleY(1);
+  }
+}
+
+.h-scroll {
+  position: absolute;
+  bottom: 28px;
+  left: var(--inset);
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: calc(1 - var(--p) * 3);
+}
+
+.h-scroll__line {
+  position: relative;
+  width: 1px;
+  height: 40px;
+  overflow: hidden;
+  background: var(--line);
+}
+
+.h-scroll__line::after {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 14px;
+  background: var(--brand);
+  content: '';
+  animation: scroll-cue 2s ease-in-out infinite;
+}
+
+@keyframes scroll-cue {
+  from {
+    transform: translateY(-14px);
+  }
+  to {
+    transform: translateY(40px);
+  }
+}
+
+/* ---------- 02 Creativity ---------- */
+
+.h-creativity {
+  background: var(--surface);
+}
+
+.h-gallery {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(240px, 1fr);
+  gap: clamp(32px, 5vw, 80px);
+  align-items: start;
+}
+
+.h-stage__media {
+  position: relative;
+  padding: 0 14% 12% 0;
+}
+
+.h-stage__main {
+  display: block;
+  overflow: hidden;
+}
+
+/* Each project develops from a monochrome print into the colour photograph. */
+.h-stage__main img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  animation: develop 0.9s var(--ease);
+}
+
+@keyframes develop {
+  0% {
+    clip-path: inset(0 100% 0 0);
+    filter: grayscale(1) contrast(1.3);
+  }
+  55% {
+    clip-path: inset(0 0 0 0);
+    filter: grayscale(1) contrast(1.3);
+  }
+  100% {
+    clip-path: inset(0 0 0 0);
+    filter: none;
+  }
+}
+
+.h-stage__second {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 38%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border: 6px solid var(--surface);
+  box-shadow: 0 16px 34px -18px rgba(37, 37, 37, 0.5);
+  animation: slide-sheet 0.8s var(--ease) 0.25s backwards;
+}
+
+@keyframes slide-sheet {
+  from {
+    opacity: 0;
+    transform: translate(24px, 24px);
+  }
+}
+
+.h-stage__caption {
+  display: grid;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.h-stage__title {
+  font-family: var(--display);
+  font-size: clamp(26px, 2.6vw, 36px);
+  line-height: 1.1;
+}
+
+.h-stage__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.h-stage__tags span {
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
+.h-plist__label {
+  margin-bottom: 12px;
+  color: var(--brand);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.h-plist ol {
+  margin: 0 0 28px;
+  padding: 0;
+  border-top: 1px solid var(--ink);
+  list-style: none;
+}
+
+.h-plist li {
+  border-bottom: 1px solid var(--line);
+}
+
+.h-plist button {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 2px 12px;
+  width: 100%;
+  padding: 14px 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  transition: padding 0.3s var(--ease);
+}
+
+.h-plist__no {
+  grid-row: span 2;
+  color: var(--stone);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  line-height: 2.2;
+}
+
+.h-plist__title {
+  font-family: var(--display);
+  font-size: 22px;
+  line-height: 1.2;
+  transition: color 0.2s;
+}
+
+.h-plist__place {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.h-plist button[aria-pressed='true'] {
+  padding-left: 12px;
+  box-shadow: inset 2px 0 0 var(--brand);
+}
+
+.h-plist button[aria-pressed='true'] .h-plist__title,
+.h-plist button:hover .h-plist__title {
+  color: var(--brand);
+}
+
+.h-explore {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 20px 40px;
+  margin-top: clamp(48px, 6vw, 80px);
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.h-explore__count {
+  color: var(--muted);
+}
+
+.h-explore__count span {
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 28px;
+}
+
+.h-explore__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 32px;
+}
+
+/* ---------- 03 Clarity ---------- */
+
+.h-steps {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding-bottom: 14px;
+  border-bottom: 1px solid #3b3936;
+}
+
+.h-steps button {
+  display: grid;
+  gap: 6px;
+  padding: 0 16px 14px 0;
+  border: 0;
+  background: none;
+  color: #9d978f;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.25s;
+}
+
+.h-steps button:hover,
+.h-steps button[aria-selected='true'] {
+  color: var(--paper);
+}
+
+.h-steps button.is-past {
+  color: #c9c3ba;
+}
+
+.h-steps__no {
+  color: var(--lavender);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+}
+
+.h-steps__name {
+  font-family: var(--display);
+  font-size: clamp(20px, 2vw, 28px);
+  line-height: 1.15;
+}
+
+/* Progress along the stages, like a dimension line being drawn. */
+.h-steps__progress {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: calc((var(--step) + 1) / var(--steps) * 100%);
+  height: 3px;
+  background: var(--lavender);
+  transition: width 0.6s var(--ease);
+}
+
+.h-doc {
+  position: relative;
+  margin-top: clamp(40px, 5vw, 64px);
+}
+
+/* A second sheet under the current one: layered paper. */
+.h-doc__under {
+  position: absolute;
+  inset: 14px -14px -14px 14px;
+  background: color-mix(in srgb, var(--paper) 22%, var(--ink));
+}
+
+.h-doc__sheet {
+  position: relative;
+  padding: clamp(20px, 3vw, 36px);
+  background: var(--paper);
+  color: var(--ink);
+  animation: sheet-in 0.55s var(--ease);
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) rotate(-0.6deg);
+  }
+}
+
+.h-doc__head {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 16px;
+  align-items: baseline;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--ink);
+  color: var(--stone);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.h-doc__title {
+  color: var(--brand);
+  font-weight: 500;
+}
+
+.h-doc__items {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.h-doc__items li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  align-content: start;
+  padding: clamp(20px, 3vw, 36px) clamp(12px, 2vw, 28px);
+}
+
+.h-doc__items li + li {
+  border-left: 1px solid var(--line);
+}
+
+.h-doc__items .draw {
+  grid-column: 1 / -1;
+  width: 100%;
+  max-width: 220px;
+  height: auto;
+  margin-bottom: 16px;
+  color: var(--brand);
+}
+
+.h-doc__items .draw > * {
+  animation-delay: calc(var(--k) * 0.18s);
+}
+
+.h-doc__ref {
+  color: var(--stone);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  line-height: 2;
+}
+
+.h-doc__item {
+  font-family: var(--display);
+  font-size: clamp(22px, 2.2vw, 30px);
+  line-height: 1.15;
+}
+
+.h-doc__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.h-doc__foot button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  background: none;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.h-doc__foot button:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+/* ---------- 04 Commitment ---------- */
+
+.h-process {
+  position: relative;
+}
+
+.h-process__ends {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  color: var(--stone);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+/* One line from concept to completion, drawn as the section arrives. */
+.h-process__line {
+  position: absolute;
+  top: 34px;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--brand);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 1.6s var(--ease) 0.3s;
+}
+
+.h-process__line::after {
+  position: absolute;
+  top: -4px;
+  right: -1px;
+  border-top: 4.5px solid transparent;
+  border-bottom: 4.5px solid transparent;
+  border-left: 8px solid var(--brand);
+  content: '';
+}
+
+.is-in .h-process__line {
+  transform: scaleX(1);
+}
+
+.h-process__phases {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(24px, 4vw, 56px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.h-process__phases > li {
+  position: relative;
+  padding-top: 40px;
+  transition: opacity 0.3s;
+}
+
+.h-process__phases > li.is-dim {
+  opacity: 0.4;
+}
+
+.h-process__node {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 11px;
+  height: 11px;
+  border: 1px solid var(--brand);
+  border-radius: 50%;
+  background: var(--paper);
+  transform: scale(0);
+  transition: transform 0.4s var(--ease) calc(0.5s + var(--k) * 0.45s);
+}
+
+.is-in .h-process__node {
+  transform: scale(1);
+}
+
+.h-process__phases > li:hover .h-process__node {
+  background: var(--brand);
+}
+
+.h-process__drawing {
+  display: block;
+  width: 100%;
+  max-width: 260px;
+  height: auto;
+  margin: 0 0 20px;
+  color: var(--ink);
+}
+
+/* Drawings wait for the section, then draw one after another. */
+.h-process__drawing > * {
+  animation-play-state: paused;
+  animation-delay: calc(0.6s + var(--k) * 0.45s);
+}
+
+.is-in .h-process__drawing > * {
+  animation-play-state: running;
+}
+
+.h-process__phases h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 14px;
+  font-family: var(--display);
+  font-size: clamp(28px, 2.8vw, 38px);
+  font-weight: 400;
+}
+
+.h-process__no {
+  color: var(--brand);
+  font-family: var(--body);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+}
+
+.h-process__phases ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.h-process__phases ul li {
+  padding: 7px 0;
+  border-top: 1px solid var(--line);
+  color: #4a4642;
+  font-size: 14px;
+}
+
+.h-commitment__more {
+  margin-top: clamp(40px, 5vw, 64px);
+}
+
+/* ---------- 05 Contact ---------- */
+
+.h-contact__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(40px, 6vw, 96px);
+  align-items: start;
+}
+
+.h-contact__title {
+  max-width: 12ch;
+  margin: 18px 0 40px;
+  font-size: clamp(40px, 5vw, 72px);
+}
+
+.h-contact__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1px solid var(--paper);
+}
+
+.h-contact__action {
+  display: grid;
+  gap: 4px;
+  padding: 22px;
+  transition:
+    background-color 0.25s,
+    color 0.25s;
+}
+
+.h-contact__action + .h-contact__action {
+  border-left: 1px solid var(--paper);
+}
+
+.h-contact__action:hover {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.h-contact__kind {
+  font-family: var(--display);
+  font-size: 28px;
+  line-height: 1.1;
+}
+
+.h-contact__kind::after {
+  margin-left: 10px;
+  content: '→';
+  font-family: var(--body);
+  font-size: 18px;
+}
+
+.h-contact__note {
+  font-size: 13px;
+  opacity: 0.7;
+}
+
+/* Contact details as a drawing's title block. */
+.h-tblock {
+  border: 1px solid #4a4744;
+}
+
+.h-tblock > div {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 12px;
+  padding: 14px 18px;
+}
+
+.h-tblock > div + div {
+  border-top: 1px solid #3b3936;
+}
+
+.h-tblock dt {
+  color: var(--lavender);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  line-height: 2.1;
+  text-transform: uppercase;
+}
+
+.h-tblock dd {
+  overflow-wrap: anywhere;
+}
+
+.h-tblock a:hover {
+  color: var(--lavender);
+}
+
+.h-tblock__muted {
+  display: block;
+  color: #9d978f;
+  font-size: 14px;
+}
+
+.h-tblock__inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+
+/* ---------- Site footer: the contact sheet, on every page ---------- */
+
+footer.site-contact {
+  margin-top: calc(var(--section) + var(--tab-h));
+  padding-bottom: 0;
+}
+
+/* On pages without the floating index, line up with the page content. */
+main:not(:has(.home)) + .site-contact {
+  --inset: max(24px, (100% - 1320px) / 2);
+}
+
+/* On the home page it follows straight on from the last sheet. */
+main:has(.home) + footer.site-contact {
+  margin-top: 0;
+}
+
+.h-tblock__link {
+  display: inline-block;
+  margin-top: 6px;
+  border-bottom: 1px solid currentColor;
+  color: var(--lavender);
+  font-size: 13px;
+}
+
+.site-contact__base {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-top: clamp(64px, 8vw, 112px);
+  padding: 24px 0 28px;
+  border-top: 1px solid #3b3936;
+  color: #9d978f;
+  font-size: 13px;
+}
+
+/* ---------- Floating index over dark sheets ---------- */
+
+.findex.is-dark .findex__list a {
+  color: #9d978f;
+}
+
+.findex.is-dark .findex__list a.is-active,
+.findex.is-dark .findex__list a:hover {
+  color: var(--lavender);
+}
+
+.findex.is-dark:hover .findex__list,
+.findex.is-dark:focus-within .findex__list {
+  background: var(--ink);
+}
+
+.findex__state--tick {
+  width: 10px;
+  height: 1px;
+  border: 0;
+  border-radius: 0;
+  background: currentColor;
+}
+
+.findex__list a.is-active .findex__state--tick {
+  width: 18px;
+}
+
+/* ---------- Tablet ---------- */
+
+@media (max-width: 1100px) {
+  .home,
+  .site-contact,
+  main:not(:has(.home)) + .site-contact {
+    --inset: 32px;
+  }
+
+  .h-gallery {
+    grid-template-columns: 1fr;
+  }
+
+  .h-plist ol {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
+  }
+
+  .h-doc__items {
+    grid-template-columns: 1fr;
+  }
+
+  .h-doc__items li {
+    grid-template-columns: 120px auto 1fr;
+    align-items: center;
+  }
+
+  .h-doc__items li + li {
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+
+  .h-doc__items .draw {
+    grid-column: auto;
+    margin: 0;
+  }
+
+  .h-contact__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .findex.is-dark .findex__current {
+    border-color: var(--lavender);
+  }
+}
+
+/* ---------- Phone ---------- */
+
+@media (max-width: 760px) {
+  .home,
+  .site-contact,
+  main:not(:has(.home)) + .site-contact {
+    --header-h: 64px;
+    --tab-h: 28px;
+    --inset: 20px;
+  }
+
+  .h-sheet {
+    padding-top: 64px;
+    padding-bottom: 88px;
+  }
+
+  .h-tab {
+    left: calc(var(--inset) + (var(--i) - 1) * 22%);
+    padding: 0 14px;
+    font-size: 10px;
+  }
+
+  /* On phones the intro scrolls normally; the drawing sits above the text. */
+  .h-intro {
+    position: relative;
+    min-height: 0;
+    padding-top: 12px;
+  }
+
+  .h-intro__grid {
+    grid-template-columns: 1fr;
+    gap: 56px;
+    opacity: 1;
+    transform: none;
+  }
+
+  .h-intro__figure {
+    order: -1;
+    min-height: 0;
+    height: 34svh;
+    margin: 22px 0 0 22px;
+  }
+
+  .h-intro__grid {
+    gap: 48px;
+  }
+
+  .h-intro__title {
+    font-size: clamp(38px, 11vw, 52px);
+  }
+
+  .h-intro__label {
+    font-size: 11px;
+  }
+
+  .h-scroll {
+    display: none;
+  }
+
+  .h-board .flap-board {
+    font-size: calc((100vw - 2 * var(--inset)) / 8.8);
+  }
+
+  .h-plist ol {
+    grid-template-columns: 1fr;
+  }
+
+  .h-stage__media {
+    padding: 0 10% 14% 0;
+  }
+
+  .h-steps__progress {
+    display: none;
+  }
+
+  .h-steps button[aria-selected='true'] .h-steps__name {
+    text-decoration: underline;
+    text-decoration-color: var(--lavender);
+    text-underline-offset: 6px;
+  }
+
+  .h-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 8px;
+  }
+
+  .h-doc__under {
+    inset: 10px -8px -10px 8px;
+  }
+
+  .h-doc__head {
+    grid-template-columns: 1fr auto;
+  }
+
+  .h-doc__head > :first-child {
+    display: none;
+  }
+
+  .h-doc__items li {
+    grid-template-columns: 84px auto 1fr;
+    padding: 16px 0;
+  }
+
+  .h-process__ends,
+  .h-process__line {
+    display: none;
+  }
+
+  .h-process__phases {
+    grid-template-columns: 1fr;
+    gap: 48px;
+    padding-left: 24px;
+    border-left: 1px solid var(--brand);
+  }
+
+  .h-process__phases > li {
+    padding-top: 0;
+  }
+
+  .h-process__node {
+    top: 6px;
+    left: -30px;
+  }
+
+  .h-process__drawing {
+    max-width: 200px;
+  }
+
+  .h-contact__actions {
+    grid-template-columns: 1fr;
+  }
+
+  .h-contact__action + .h-contact__action {
+    border-top: 1px solid var(--paper);
+    border-left: 0;
+  }
+
+  .h-tblock > div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}
+
+/* Short desktop screens: let the intro scroll normally. */
+@media (max-height: 640px) and (min-width: 761px) {
+  .h-intro {
+    position: relative;
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .h-inner > *,
+  .h-intro__grid {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .h-intro__img--colour,
+  .h-stage__main img {
+    clip-path: none;
+    filter: none;
+    animation: none;
+  }
+
+  .h-dim--top,
+  .h-dim--side,
+  .h-process__line,
+  .h-process__node {
+    transform: none;
+    animation: none;
+  }
+
+  .draw > *,
+  .flap__char,
+  .h-doc__sheet,
+  .h-stage__second {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
+  .h-scroll__line::after {
+    animation: none;
+  }
+}

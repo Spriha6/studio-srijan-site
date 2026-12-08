@@ -1,8 +1,12 @@
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { HeroSlides, Photo, ProjectCard, Slideshow } from './components'
+import { Photo, ProjectCard, Slideshow } from './components'
 import { usePageMeta } from './seo'
-import { contact, mission, principal, projects, services, studio, telHref, values, vision } from './content'
-import type { Category, MediaLink } from './content'
+import { ClarityFolder, CreativityFolder, FolderPage, OpenFolder, PrincipalFolder, ProjectFilters, Reserved, ServicesFolder, StudioFolder, TeamFolder } from './folders'
+import { NO_FILTERS, SUBS, filtersFromParams, filtersLabel, matches } from './folder-data'
+import type { Filters } from './folder-data'
+import { HomeSections } from './home'
+import { contact, principal, projects, studio, telHref } from './content'
+import type { MediaLink } from './content'
 
 export { Contact } from './contact'
 
@@ -12,73 +16,7 @@ export function Home() {
       'Studio Srijan is a New Delhi practice of architects, designers and engineers. Since 1996: architecture, interior design and project management for homes, farmhouses and developments across India.',
     path: '/',
   })
-  return (
-    <>
-      <section className="hero">
-        <HeroSlides />
-        <div className="wrap hero__text">
-          <p className="label">
-            {studio.descriptor} · Est. {studio.founded} · New Delhi
-          </p>
-          <h1 className="display hero__title">
-            {studio.statement[0]}
-            <br />
-            {studio.statement[1]}
-          </h1>
-          <p className="hero__description">{studio.description}</p>
-          <div className="hero__actions">
-            <Link to="/projects" className="button">
-              Explore projects
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      <section className="wrap section intro">
-        <div>
-          <p className="label">The studio</p>
-          <p className="lead">{studio.intro}</p>
-          <Link to="/about" className="arrow-link intro__link">
-            About the studio
-          </Link>
-        </div>
-        <Stats />
-      </section>
-
-      <section className="wrap section">
-        <div className="section__head">
-          <h2 className="heading">Selected projects</h2>
-          <Link to="/projects" className="arrow-link">
-            All projects
-          </Link>
-        </div>
-        <div className="project-grid">
-          {projects.slice(0, 6).map((project, index) => (
-            <ProjectCard key={project.slug} project={project} index={index} />
-          ))}
-        </div>
-      </section>
-
-      <section className="wrap section">
-        <h2 className="heading">What we do</h2>
-        <Services />
-        <p className="muted services__note">{studio.technology}</p>
-      </section>
-
-      <section className="wrap section">
-        <PrincipalFeature />
-        <div className="team-teaser">
-          <Photo src={studio.team.photo} alt="The Studio Srijan team outside the studio" />
-          <span className="team-teaser__text">
-            <span className="label">The team</span>
-            <span className="heading">{studio.stats[1].value} architects, designers and project managers</span>
-          </span>
-        </div>
-      </section>
-
-      <ContactBand />
-    </>
-  )
+  return <HomeSections />
 }
 
 function Stats({ column = false }: { column?: boolean }) {
@@ -94,57 +32,45 @@ function Stats({ column = false }: { column?: boolean }) {
   )
 }
 
-/** The studio's disciplines. */
-function Services() {
-  return (
-    <ol className="services">
-      {services.map((service, index) => (
-        <li key={service.name} className="services__row">
-          <span className="services__num">{String(index + 1).padStart(2, '0')}</span>
-          <h3>{service.label ?? service.name}</h3>
-          <p>{service.description}</p>
-        </li>
-      ))}
-    </ol>
-  )
+/** Filters live in the URL (?location=noida&type=residential) so a filtered view can be linked to and shared. */
+function filtersToParams(filters: Filters) {
+  const params: Record<string, string> = {}
+  for (const [key, value] of Object.entries(filters)) if (value) params[key] = value
+  return params
 }
 
-/** Filters come from the categories the projects actually have. */
-const CATEGORIES = [...new Set(projects.map((project) => project.category))]
-const categorySlug = (category: Category) => category.toLowerCase().replace(/\s+/g, '-')
-
-export function Projects() {
-  // The selected filter lives in the URL (?type=farmhouses) so it can be linked to and shared.
+export function Portfolio() {
   const [params, setParams] = useSearchParams()
-  const filter = CATEGORIES.find((category) => categorySlug(category) === params.get('type')) ?? 'All'
-  const shown = projects.filter((project) => filter === 'All' || project.category === filter)
+  const filters = filtersFromParams(params)
+  const shown = projects.filter((project) => matches(project, filters))
+  const label = filtersLabel(filters)
+  const filtered = label !== ''
 
   usePageMeta({
-    title: 'Projects',
+    title: 'Portfolio',
     description:
-      'Residences, farmhouses and residential developments by Studio Srijan across New Delhi, Gurugram, Noida, Varanasi, Mathura and Coimbatore.',
-    path: '/projects',
+      'Residences, farmhouses and residential developments by Studio Srijan across New Delhi, Gurugram, Noida, Varanasi, Mathura and Coimbatore. Filter by location, project type and design style.',
+    path: '/portfolio',
   })
-
-  function choose(item: 'All' | Category) {
-    setParams(item === 'All' ? {} : { type: categorySlug(item) }, { replace: true })
-  }
 
   return (
     <section className="wrap page">
       <header className="page__head">
-        <p className="label">Projects</p>
+        <p className="label">Portfolio</p>
         <h1 className="display display--sm">Homes shaped by the cities they belong to.</h1>
-        <p className="lead page__lead">{studio.residentialIntro}</p>
       </header>
 
-      <div className="filters" role="group" aria-label="Filter projects by type">
-        {(['All', ...CATEGORIES] as const).map((item) => (
-          <button key={item} type="button" aria-pressed={filter === item} onClick={() => choose(item)}>
-            {item}
-            <span className="filters__count">{item === 'All' ? projects.length : projects.filter((p) => p.category === item).length}</span>
+      <ProjectFilters filters={filters} onChange={(next) => setParams(filtersToParams(next), { replace: true })} />
+
+      <div className="pf__result">
+        <p aria-live="polite">
+          {shown.length} of {projects.length} projects{filtered && <span className="muted"> — {label}</span>}
+        </p>
+        {filtered && (
+          <button type="button" className="pf__clear" onClick={() => setParams(filtersToParams(NO_FILTERS), { replace: true })}>
+            Clear filters
           </button>
-        ))}
+        )}
       </div>
 
       {shown.length > 0 ? (
@@ -154,14 +80,39 @@ export function Projects() {
           ))}
         </div>
       ) : (
-        <div className="empty-tab">
-          <p className="lead">{filter} projects are coming soon.</p>
-          <p className="muted">
-            In the meantime, <Link to="/contact">get in touch</Link> to see examples of our {filter.toLowerCase()} work.
-          </p>
-        </div>
+        <Reserved>
+          No projects are published under {label} yet. <Link to="/contact">Ask the studio</Link> about its work here.
+        </Reserved>
       )}
     </section>
+  )
+}
+
+export function ServicesPage() {
+  usePageMeta({
+    title: 'Services',
+    description:
+      'How Studio Srijan designs, works and delivers: architecture, interiors and construction services, from layout design to project management, with transparent fees, drawings, tasks and vendor management.',
+    path: '/services',
+  })
+  return (
+    <>
+      <header className="wrap page page__head folder-page__head">
+        <p className="label">Services</p>
+        <h1 className="display display--sm page__title--wide">Creativity, clarity and commitment, from concept to completion.</h1>
+      </header>
+      <FolderPage>
+        <OpenFolder id="creativity" no="01" index={0} total={3} kicker="Creativity" title="How we design" subs={SUBS.creativity}>
+          <CreativityFolder />
+        </OpenFolder>
+        <OpenFolder id="clarity" no="02" index={1} total={3} kicker="Clarity" title="How we work" subs={SUBS.clarity}>
+          <ClarityFolder />
+        </OpenFolder>
+        <OpenFolder id="services" no="03" index={2} total={3} kicker="Commitment" title="What we offer" subs={SUBS.services}>
+          <ServicesFolder />
+        </OpenFolder>
+      </FolderPage>
+    </>
   )
 }
 
@@ -172,7 +123,7 @@ export function ProjectDetail() {
   usePageMeta({
     title: project ? `${project.title}, ${project.location}` : 'Project not found',
     description: project?.summary ?? 'This project could not be found.',
-    path: project ? `/projects/${project.slug}` : '/projects',
+    path: project ? `/portfolio/${project.slug}` : '/portfolio',
     image: project?.images[0],
   })
   if (!project) return <NotFound />
@@ -183,8 +134,8 @@ export function ProjectDetail() {
     <>
       <article className="page">
         <div className="wrap">
-          <Link to="/projects" className="back-link">
-            All projects
+          <Link to="/portfolio" className="back-link">
+            Portfolio
           </Link>
           <header className="detail__head">
             <h1 className="display display--sm">{project.title}</h1>
@@ -215,18 +166,17 @@ export function ProjectDetail() {
           <p className="lead detail__summary">{project.summary}</p>
 
           <nav className="project-nav" aria-label="More projects">
-            <Link to={`/projects/${previous.slug}`} className="project-nav__link">
+            <Link to={`/portfolio/${previous.slug}`} className="project-nav__link">
               <span className="label">← Previous</span>
               <span className="heading">{previous.title}</span>
             </Link>
-            <Link to={`/projects/${next.slug}`} className="project-nav__link project-nav__link--next">
+            <Link to={`/portfolio/${next.slug}`} className="project-nav__link project-nav__link--next">
               <span className="label">Next →</span>
               <span className="heading">{next.title}</span>
             </Link>
           </nav>
         </div>
       </article>
-      <ContactBand title="Planning something similar?" />
     </>
   )
 }
@@ -253,31 +203,15 @@ export function About() {
         </div>
       </section>
 
-      <Approach />
+      <FolderPage>
+        <OpenFolder id="studio" no="01" index={0} total={2} title="The Studio" subs={SUBS.studio}>
+          <StudioFolder />
+        </OpenFolder>
+        <OpenFolder id="principal" no="02" index={1} total={2} title="Principal Architect">
+          <PrincipalFeature />
+        </OpenFolder>
+      </FolderPage>
 
-      <section className="wrap section">
-        <h2 className="heading">How we grew</h2>
-        <ol className="timeline">
-          {studio.growth.map((step) => (
-            <li key={step.year}>
-              <span className="timeline__year">{step.year}</span>
-              <p>{step.text}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section className="wrap section">
-        <h2 className="heading">What we do</h2>
-        <Services />
-        <p className="muted services__note">{studio.technology}</p>
-      </section>
-
-      <section className="wrap section">
-        <PrincipalFeature />
-      </section>
-
-      <ContactBand />
     </>
   )
 }
@@ -295,22 +229,22 @@ export function Team() {
           <p className="label">Team</p>
           <h1 className="display display--sm">From a team of two to a studio of fifty.</h1>
         </header>
-        <figure className="team-photo team-photo--top">
-          <Photo src={studio.team.photo} alt="The Studio Srijan team outside the studio" />
-          <figcaption className="lead">{studio.team.text}</figcaption>
-        </figure>
       </section>
 
-      <section className="wrap section">
-        <PrincipalFeature />
-      </section>
+      <FolderPage>
+        <OpenFolder id="principal" no="01" index={0} total={2} title="Principal Architect" subs={SUBS.principal}>
+          <PrincipalFolder />
+        </OpenFolder>
+        <OpenFolder id="team" no="02" index={1} total={2} title="Team" subs={SUBS.team}>
+          <TeamFolder />
+        </OpenFolder>
+      </FolderPage>
 
-      <ContactBand />
     </>
   )
 }
 
-/** Principal Architect feature with a recognition strip; used on Home and Team. */
+/** Principal Architect feature with a recognition strip; used on About. */
 function PrincipalFeature() {
   const [award, jury] = principal.awards
   const highlights = [
@@ -343,32 +277,6 @@ function PrincipalFeature() {
         </Link>
       </div>
     </div>
-  )
-}
-
-function Approach() {
-  return (
-    <section className="wrap section approach" aria-labelledby="vision-title">
-      <p className="label" id="vision-title">
-        Our vision
-      </p>
-      <p className="approach__mission">{vision.headline}</p>
-
-      <div className="approach__grid">
-        <div>
-          <p className="label">Our mission</p>
-          <p className="approach__vision">{mission}</p>
-        </div>
-        <ul className="values" aria-label="Our values">
-          {values.map((value) => (
-            <li key={value.name}>
-              <h3>{value.name}</h3>
-              <p className="values__source">{value.source}</p>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
   )
 }
 
@@ -496,7 +404,6 @@ export function PrincipalArchitect() {
         <MediaList items={principal.press.filter((item) => !item.image)} action="Read" />
       </section>
 
-      <ContactBand />
     </>
   )
 }
@@ -590,19 +497,6 @@ export function Location() {
       </section>
 
     </>
-  )
-}
-
-function ContactBand({ title = 'Have a project in mind?' }: { title?: string }) {
-  return (
-    <section className="band">
-      <div className="wrap band__inner">
-        <h2 className="display display--sm">{title}</h2>
-        <Link to="/contact" className="button button--light">
-          Contact us
-        </Link>
-      </div>
-    </section>
   )
 }
 
